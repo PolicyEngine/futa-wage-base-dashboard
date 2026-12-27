@@ -10,12 +10,30 @@ const basePath =
     ? process.env.NEXT_PUBLIC_BASE_PATH
     : '/us/futa-wage-base-dashboard';
 
+const PUBLIC_URL = 'https://www.policyengine.org/us/futa-wage-base-dashboard';
+const directVisit = [
+  {
+    type: 'header',
+    key: 'x-forwarded-host',
+    value: 'futa-wage-base-dashboard\\.vercel\\.app',
+  },
+];
+
 const nextConfig = {
   ...(basePath ? { basePath } : {}),
   // Trace files from this directory so the parent repo's files are not scanned.
   outputFileTracingRoot: path.join(__dirname),
   compress: true,
   poweredByHeader: false,
+  async redirects() {
+    return [
+      // Match the host root outside the base path.
+      { source: '/', basePath: false, has: directVisit, destination: PUBLIC_URL, permanent: true },
+      // Send the bare mount to its canonical URL in one hop.
+      { source: '/', has: directVisit, destination: PUBLIC_URL, permanent: true },
+      { source: '/:path*', has: directVisit, destination: `${PUBLIC_URL}/:path*`, permanent: true },
+    ];
+  },
   async headers() {
     return [
       {
